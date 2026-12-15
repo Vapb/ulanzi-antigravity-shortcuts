@@ -1,0 +1,199 @@
+{
+  "Author": "Antigravity Custom",
+  "Name": "Antigravity Shortcuts",
+  "Description": "Atalhos de produtividade e status ao vivo para o Antigravity no Ulanzi Deck (D200/D200H/D200X)",
+  "Category": "Antigravity Shortcuts",
+  "CategoryIcon": "assets/category-icon.png",
+  "Version": "1.0.0",
+  "UUID": "com.ulanzi.ulanzideck.antigravity",
+  "Type": "JavaScript",
+  "PrivateAPI": true,
+  "CodePath": "plugin.js",
+  "Icon": "assets/plugin-icon.png",
+  "OS": [
+    {
+      "Platform": "mac",
+      "MinimumVersion": "10.11"
+    },
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    }
+  ],
+  "Software": {
+    "MinVersion": "2.1.0"
+  },
+  "Actions": [
+    {
+      "UUID": "com.ulanzi.ulanzideck.antigravity.status",
+      "Name": "Live Agent Status",
+      "Icon": "assets/status-idle.png",
+      "Tooltip": "Mostra status em tempo real (IDLE / WORKING 01:24 / APPROVAL! / DONE!) e foca o Antigravity",
+      "PropertyInspectorPath": "pi/status.html",
+      "Controllers": ["Keypad"],
+      "States": [
+        {
+          "Name": "Default",
+          "Image": "assets/status-idle.png"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzideck.antigravity.approve",
+      "Name": "Approve Request",
+      "Icon": "assets/approve.png",
+      "Tooltip": "Aprovar solicitacao do agente no Antigravity (pisca quando ha permissao pendente)",
+      "PropertyInspectorPath": "pi/approve.html",
+      "Controllers": ["Keypad"],
+      "States": [
+        {
+          "Name": "Default",
+          "Image": "assets/approve.png"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzideck.antigravity.reject",
+      "Name": "Reject Request",
+      "Icon": "assets/reject.png",
+      "Tooltip": "Negar/Cancelar solicitacao do agente no Antigravity (padrao: Esc)",
+      "PropertyInspectorPath": "pi/reject.html",
+      "Controllers": ["Keypad"],
+      "States": [
+        {
+          "Name": "Default",
+          "Image": "assets/reject.png"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzideck.antigravity.stop",
+      "Name": "Stop Generation",
+      "Icon": "assets/stop.png",
+      "Tooltip": "Parar geracao (mostra cronometro WORKING 01:24 e DONE! verde ao concluir)",
+      "PropertyInspectorPath": "pi/stop.html",
+      "Controllers": ["Keypad"],
+      "States": [
+        {
+          "Name": "Default",
+          "Image": "assets/stop.png"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzideck.antigravity.voice",
+      "Name": "Voice Dictation",
+      "Icon": "assets/voice.png",
+      "Tooltip": "Iniciar/Parar ditado por voz ou Gemini Live no Antigravity (padrao: Ctrl+M)",
+      "PropertyInspectorPath": "pi/voice.html",
+      "Controllers": ["Keypad"],
+      "States": [
+        {
+          "Name": "Default",
+          "Image": "assets/voice.png"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzideck.antigravity.planfast",
+      "Name": "Plan / Fast Mode",
+      "Icon": "assets/planfast-fast.png",
+      "Tooltip": "Alternar entre Fast Mode e Planning Mode no Antigravity (padrao: Shift+Tab)",
+      "PropertyInspectorPath": "pi/planfast.html",
+      "Controllers": ["Keypad"],
+      "States": [
+        {
+          "Name": "Default",
+          "Image": "assets/planfast-fast.png"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzideck.antigravity.acceptdiff",
+      "Name": "Accept Diff",
+      "Icon": "assets/acceptdiff.png",
+      "Tooltip": "Aceitar alteracao de codigo (Diff Hunk) focada no Antigravity (padrao: Alt+Enter)",
+      "PropertyInspectorPath": "pi/acceptdiff.html",
+      "Controllers": ["Keypad"],
+      "States": [
+        {
+          "Name": "Default",
+          "Image": "assets/acceptdiff.png"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzideck.antigravity.newchat",
+      "Name": "New Conversation",
+      "Icon": "assets/newchat.png",
+      "Tooltip": "Iniciar uma nova conversa com o agente no Antigravity (padrao: Ctrl+Shift+L)",
+      "PropertyInspectorPath": "pi/newchat.html",
+      "Controllers": ["Keypad"],
+      "States": [
+        {
+          "Name": "Default",
+          "Image": "assets/newchat.png"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzideck.antigravity.terminal",
+      "Name": "Toggle Terminal",
+      "Icon": "assets/terminal.png",
+      "Tooltip": "Mostrar/Ocultar o terminal integrado no Antigravity (padrao: Ctrl+`)",
+      "PropertyInspectorPath": "pi/terminal.html",
+      "Controllers": ["Keypad"],
+      "States": [
+        {
+          "Name": "Default",
+          "Image": "assets/terminal.png"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzideck.antigravity.sidepanel",
+      "Name": "Toggle Side Panel",
+      "Icon": "assets/sidepanel.png",
+      "Tooltip": "Mostrar/Focar painel lateral do agente no Antigravity (padrao: Ctrl+L)",
+      "PropertyInspectorPath": "pi/sidepanel.html",
+      "Controllers": ["Keypad"],
+      "States": [
+        {
+          "Name": "Default",
+          "Image": "assets/sidepanel.png"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzideck.antigravity.model",
+      "Name": "Model Selection",
+      "Icon": "assets/model.png",
+      "Tooltip": "Abrir seletor de modelo de IA no Antigravity",
+      "PropertyInspectorPath": "pi/model.html",
+      "Controllers": ["Keypad"],
+      "States": [
+        {
+          "Name": "Default",
+          "Image": "assets/model.png"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzideck.antigravity.knob",
+      "Name": "Antigravity Smart Knob",
+      "Icon": "assets/knob.png",
+      "Tooltip": "Gire para rolar o chat ou alternar conversas; clique para alternar modo ou confirmar",
+      "PropertyInspectorPath": "pi/knob.html",
+      "Controllers": ["Encoder"],
+      "Encoder": {
+        "layout": "$UA1"
+      },
+      "States": [
+        {
+          "Name": "Default",
+          "Image": "assets/knob.png"
+        }
+      ]
+    }
+  ]
+}

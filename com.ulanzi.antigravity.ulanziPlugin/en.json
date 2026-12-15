@@ -1,0 +1,54 @@
+{
+  "Description": "Productivity shortcuts and live agent telemetry for Antigravity on Ulanzi Deck.",
+  "Name": "Antigravity Shortcuts",
+  "Actions": [
+    {
+      "Name": "Live Agent Status",
+      "Tooltip": "Real-time status (IDLE / WORKING 01:24 / APPROVAL! / DONE!) and click to focus"
+    },
+    {
+      "Name": "Approve Request",
+      "Tooltip": "Approve pending agent request (blinks automatically when permission is needed)"
+    },
+    {
+      "Name": "Reject Request",
+      "Tooltip": "Reject or cancel pending agent request (default: Esc)"
+    },
+    {
+      "Name": "Stop Generation",
+      "Tooltip": "Stop generation (shows live WORKING timer and turns green DONE! on finish)"
+    },
+    {
+      "Name": "Voice Dictation",
+      "Tooltip": "Start/Stop voice dictation or Gemini Live (default: Ctrl+M)"
+    },
+    {
+      "Name": "Plan / Fast Mode",
+      "Tooltip": "Toggle between Fast Mode and Planning Mode (default: Shift+Tab)"
+    },
+    {
+      "Name": "Accept Diff",
+      "Tooltip": "Accept focused code diff hunk (default: Alt+Enter)"
+    },
+    {
+      "Name": "New Conversation",
+      "Tooltip": "Start a new conversation with Antigravity (default: Ctrl+Shift+L)"
+    },
+    {
+      "Name": "Toggle Terminal",
+      "Tooltip": "Show or hide integrated terminal (default: Ctrl+`)"
+    },
+    {
+      "Name": "Toggle Side Panel",
+      "Tooltip": "Show or focus the Agent Side Panel (default: Ctrl+L)"
+    },
+    {
+      "Name": "Model Selection",
+      "Tooltip": "Open AI Model Selector in Antigravity"
+    },
+    {
+      "Name": "Antigravity Smart Knob",
+      "Tooltip": "Rotate to scroll chat or switch conversations; click to switch layer or confirm"
+    }
+  ]
+}

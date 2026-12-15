@@ -1,0 +1,54 @@
+{
+  "Description": "Atalhos de produtividade e status ao vivo para o Antigravity no Ulanzi Deck.",
+  "Name": "Antigravity Shortcuts",
+  "Actions": [
+    {
+      "Name": "Status Ao Vivo",
+      "Tooltip": "Status em tempo real (IDLE / WORKING 01:24 / APPROVAL! / DONE!) e foca ao clicar"
+    },
+    {
+      "Name": "Approve Request (Aprovar)",
+      "Tooltip": "Aprovar solicitacao do agente (pisca sozinho quando ha permissao pendente)"
+    },
+    {
+      "Name": "Reject Request (Negar)",
+      "Tooltip": "Negar ou cancelar solicitacao pendente do agente (padrao: Esc)"
+    },
+    {
+      "Name": "Parar (Stop)",
+      "Tooltip": "Parar geracao (exibe cronometro WORKING 01:24 e fica verde DONE! ao concluir)"
+    },
+    {
+      "Name": "Voz (Voice Dictation)",
+      "Tooltip": "Iniciar/Parar ditado por voz ou Gemini Live (padrao: Ctrl+M)"
+    },
+    {
+      "Name": "Modo Plan / Fast",
+      "Tooltip": "Alternar entre Fast Mode e Planning Mode (padrao: Shift+Tab)"
+    },
+    {
+      "Name": "Aceitar Diff",
+      "Tooltip": "Aceitar alteracao de codigo (Diff Hunk) focada (padrao: Alt+Enter)"
+    },
+    {
+      "Name": "Nova Conversa",
+      "Tooltip": "Iniciar nova conversa com o agente (padrao: Ctrl+Shift+L)"
+    },
+    {
+      "Name": "Toggle Terminal",
+      "Tooltip": "Mostrar ou ocultar terminal integrado (padrao: Ctrl+`)"
+    },
+    {
+      "Name": "Toggle Painel Lateral",
+      "Tooltip": "Mostrar ou focar o painel lateral do agente (padrao: Ctrl+L)"
+    },
+    {
+      "Name": "Trocar Modelo (Model)",
+      "Tooltip": "Abrir seletor de modelo de IA no Antigravity"
+    },
+    {
+      "Name": "Smart Knob (Dial)",
+      "Tooltip": "Gire para rolar o chat ou alternar conversas; clique para alternar modo ou confirmar"
+    }
+  ]
+}
