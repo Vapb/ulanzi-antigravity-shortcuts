@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Antigravity Shortcuts Inspector</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #18181c;
+      --panel: #222228;
+      --border: #35353f;
+      --text: #ececf1;
+      --muted: #9ca3af;
+      --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 12px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 12.5px;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .header-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 11.5px;
+      margin-bottom: 10px;
+      background: #272730;
+      border: 1px solid var(--border);
+    }
+    .header-badge.approve {
+      background: rgba(34, 197, 94, 0.14);
+      border-color: rgba(34, 197, 94, 0.45);
+      color: #86efac;
+    }
+    .header-badge.reject {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+    .header-badge.voice {
+      background: rgba(168, 85, 247, 0.16);
+      border-color: rgba(168, 85, 247, 0.48);
+      color: #d8b4fe;
+    }
+    .header-badge.knob {
+      background: rgba(6, 182, 212, 0.16);
+      border-color: rgba(34, 211, 238, 0.48);
+      color: #67e8f9;
+    }
+    .header-badge.terminal {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(52, 211, 153, 0.48);
+      color: #6ee7b7;
+    }
+    .header-badge.sidepanel {
+      background: rgba(99, 102, 241, 0.18);
+      border-color: rgba(129, 140, 248, 0.48);
+      color: #a5b4fc;
+    }
+    .header-badge.model {
+      background: rgba(217, 70, 239, 0.16);
+      border-color: rgba(232, 121, 249, 0.48);
+      color: #f0abfc;
+    }
+    .header-badge.newchat {
+      background: rgba(14, 165, 233, 0.16);
+      border-color: rgba(56, 189, 248, 0.48);
+      color: #7dd3fc;
+    }
+    .header-badge.stop {
+      background: rgba(249, 115, 22, 0.16);
+      border-color: rgba(251, 146, 60, 0.5);
+      color: #fdba74;
+    }
+    .header-badge.planfast {
+      background: rgba(234, 179, 8, 0.16);
+      border-color: rgba(250, 204, 21, 0.5);
+      color: #fde047;
+    }
+    .header-badge.acceptdiff {
+      background: rgba(132, 204, 22, 0.16);
+      border-color: rgba(163, 230, 53, 0.5);
+      color: #bef264;
+    }
+    .header-badge.status {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(125, 211, 252, 0.5);
+      color: #bae6fd;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px;
+      margin-bottom: 10px;
+    }
+    .hidden { display: none !important; }
+    .field-label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+    .shortcut-row {
+      display: flex;
+      gap: 6px;
+    }
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    input[type="text"], select {
+      flex: 1;
+      width: 100%;
+      padding: 7px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #121216;
+      color: var(--text);
+      font-size: 12.5px;
+    }
+    input[type="text"] {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    input[type="text"]:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    input[type="text"].recording {
+      border-color: #f59e0b;
+      background: rgba(245, 158, 11, 0.1);
+      color: #fde68a;
+    }
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 7px;
+    }
+    .preset-chip {
+      padding: 4px 8px;
+      font-size: 11px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: #17171c;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .preset-chip:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+    .toggle-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+    .toggle-row:last-child { margin-bottom: 0; }
+    .toggle-row input[type="checkbox"] {
+      margin-top: 2px;
+      accent-color: var(--accent);
+    }
+    .toggle-text { line-height: 1.35; }
+    .toggle-sub {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .hint {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 5px;
+      line-height: 1.35;
+    }
+    .actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    button {
+      padding: 7px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #2d2d36;
+      color: var(--text);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    button:hover { background: #383844; }
+    button.primary {
+      background: var(--accent);
+      color: #07131d;
+      border-color: var(--accent);
+      font-weight: 600;
+      flex: 1;
+    }
+    button.record-btn.active {
+      background: #f59e0b;
+      border-color: #f59e0b;
+      color: #181102;
+      font-weight: 600;
+    }
+    .status-msg {
+      margin-top: 8px;
+      font-size: 11px;
+      color: #86efac;
+      min-height: 15px;
+    }
+  </style>
+</head>
+<body>
+  <div id="actionBadge" class="header-badge">Antigravity Action</div>
+
+  <!-- Standard Keypad Shortcut Card -->
+  <div id="standardShortcutCard" class="card">
+    <label class="field-label" for="shortcutInput">Atalho de Teclado</label>
+    <div class="shortcut-row">
+      <input id="shortcutInput" type="text" placeholder="Ex: Ctrl+Enter, Ctrl+M, Esc" />
+      <button id="recordBtn" class="record-btn" type="button" title="Clique e pressione a combinação de teclas">Gravar</button>
+    </div>
+    <div id="presetsContainer" class="presets"></div>
+  </div>
+
+  <!-- Voice Specific Card -->
+  <div id="voiceCard" class="card hidden">
+    <label class="field-label" for="voiceModeSelect">Modo do Botão de Voz</label>
+    <select id="voiceModeSelect">
+      <option value="toggle">Alternar (1º toque grava / 2º toque para)</option>
+      <option value="oneshot">Disparo Único (ideal p/ Win+H do Windows)</option>
+      <option value="ptt">Segurar para Falar (Push-to-Talk)</option>
+    </select>
+
+    <div style="margin-top: 10px;">
+      <label class="field-label" for="stopShortcutInput">Atalho ao Parar Gravação (opcional)</label>
+      <input id="stopShortcutInput" type="text" placeholder="Vazio = mesmo atalho (ou ex: Enter)" />
+      <div class="hint">
+        Deixe vazio para enviar o mesmo atalho ao encerrar (ex: <code>Ctrl+M</code>), ou defina <code>Enter</code>.
+      </div>
+    </div>
+
+    <div style="margin-top: 9px;">
+      <button id="resetRecBtn" type="button" style="width: 100%; font-size: 11.5px;">
+        Resetar Indicador "LISTENING" para Inativo
+      </button>
+    </div>
+  </div>
+
+  <!-- Plan / Fast Specific Card -->
+  <div id="planFastCard" class="card hidden">
+    <label class="field-label" for="planFastBehaviorSelect">Comportamento do Botão</label>
+    <select id="planFastBehaviorSelect">
+      <option value="toggle">Alternar Estado (⚡ FAST MODE ↔ 📋 PLAN MODE)</option>
+      <option value="cycle">Ciclar Livre (Flash Único — 3+ modos no CLI)</option>
+    </select>
+
+    <div style="margin-top: 10px;">
+      <label class="field-label" for="fastShortcutInput">Atalho ao Voltar p/ FAST (opcional)</label>
+      <input id="fastShortcutInput" type="text" placeholder="Vazio = mesmo atalho (ou Slash:/fast)" />
+      <div class="hint">
+        Deixe vazio quando usar um único atalho de alternância (ex: <code>Shift+Tab</code>), ou defina <code>Slash:/fast</code> se usar comandos separados.
+      </div>
+    </div>
+
+    <div style="margin-top: 9px;">
+      <button id="flipPlanFastBtn" type="button" style="width: 100%; font-size: 11.5px;">
+        Sincronizar Ícone (Inverter FAST ↔ PLAN sem Disparar)
+      </button>
+    </div>
+  </div>
+
+  <!-- Accept Diff Specific Card -->
+  <div id="acceptDiffCard" class="card hidden">
+    <label class="field-label" for="longPressShortcutInput">Segurar Botão >450ms (Opcional)</label>
+    <input id="longPressShortcutInput" type="text" placeholder="Ex: Alt+Shift+Enter (Rejeitar Diff)" />
+    <div id="diffLongPresets" class="presets"></div>
+    <div class="hint">
+      Dica: toque curto aceita o Diff atual (<code>Alt+Enter</code>), e segurar por meio segundo pode rejeitar o Diff (<code>Alt+Shift+Enter</code>) ou aceitar todos!
+    </div>
+  </div>
+
+  <!-- Live Hook Telemetry & Desk Alert Simulator Card (shown on Approve, Reject, Stop, Status) -->
+  <div id="liveReactiveCard" class="card hidden">
+    <label class="toggle-row" id="liveReactiveToggleRow">
+      <input id="liveReactiveInput" type="checkbox" checked />
+      <span class="toggle-text">
+        Reagir em Tempo Real aos Hooks do Antigravity
+        <span class="toggle-sub">Pisca APPROVE/REJECT ao pedir permissão e mostra cronômetro WORKING 01:24 → DONE! no STOP.</span>
+      </span>
+    </label>
+    <div style="margin-top: 8px;">
+      <span class="field-label" style="font-size: 11.5px; margin-bottom: 5px;">Testar Feedback Visual Ao Vivo no Deck:</span>
+      <div class="presets" style="margin-top: 4px;">
+        <button type="button" class="preset-chip" data-sim="working">▶ Working (01:24)</button>
+        <button type="button" class="preset-chip" data-sim="waiting_approval">🚨 Alerta Permissão!</button>
+        <button type="button" class="preset-chip" data-sim="done">✓ Done!</button>
+        <button type="button" class="preset-chip" data-sim="idle">⏹ Idle</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Smart Knob Specific Card -->
+  <div id="knobCard" class="card hidden">
+    <label class="field-label" for="knobProfileSelect">Perfil do Knob (Dial Giratório)</label>
+    <select id="knobProfileSelect">
+      <option value="dual">Dual-Layer: Clique alterna Rolar Chat ↔ Conversas</option>
+      <option value="scroll">Rolar Chat (Giro) + Ação no Clique</option>
+      <option value="chats">Alternar Conversas (Giro) + Ação no Clique</option>
+      <option value="custom">Customizado (Definir Giro ↺ / ↻ + Clique)</option>
+    </select>
+    <div id="knobProfileHint" class="hint"></div>
+
+    <div id="knobRotationFields" style="margin-top: 10px;" class="hidden">
+      <div class="two-col">
+        <div>
+          <label class="field-label" for="ccwShortcutInput">Girar ↺ (Esquerda)</label>
+          <input id="ccwShortcutInput" type="text" placeholder="WheelUp" />
+        </div>
+        <div>
+          <label class="field-label" for="cwShortcutInput">Girar ↻ (Direita)</label>
+          <input id="cwShortcutInput" type="text" placeholder="WheelDown" />
+        </div>
+      </div>
+      <div class="presets">
+        <button type="button" class="preset-chip" data-rot="WheelUp|WheelDown">Scroll Mouse (Wheel)</button>
+        <button type="button" class="preset-chip" data-rot="PageUp|PageDown">PageUp / PageDown</button>
+        <button type="button" class="preset-chip" data-rot="Alt+Up|Alt+Down">Conversas (Alt+↑/↓)</button>
+      </div>
+    </div>
+
+    <div id="knobClickField" style="margin-top: 10px;" class="hidden">
+      <label class="field-label" for="knobClickInput">Clique Curto do Knob (⏺)</label>
+      <input id="knobClickInput" type="text" placeholder="Ctrl+Enter ou Shift+Tab" />
+      <div id="knobClickPresets" class="presets"></div>
+    </div>
+
+    <div style="margin-top: 10px;">
+      <label class="field-label" for="knobLongPressInput">Segurar Clique >450ms (Opcional)</label>
+      <input id="knobLongPressInput" type="text" placeholder="Ex: Shift+Tab ou Ctrl+Enter" />
+      <div id="knobLongPresets" class="presets"></div>
+    </div>
+
+    <div class="actions" style="margin-top: 10px;">
+      <button id="testCcwBtn" type="button" style="flex:1;">Testar ↺</button>
+      <button id="testKnobClickBtn" type="button" style="flex:1;">Clique ⏺</button>
+      <button id="testCwBtn" type="button" style="flex:1;">Testar ↻</button>
+    </div>
+  </div>
+
+  <!-- Window Focus Card -->
+  <div class="card">
+    <label class="toggle-row">
+      <input id="autoFocusInput" type="checkbox" checked />
+      <span class="toggle-text">
+        Focar janela do Antigravity antes de enviar
+        <span class="toggle-sub">Permite usar o Deck mesmo com navegador ou outro app em foco.</span>
+      </span>
+    </label>
+
+    <label class="toggle-row">
+      <input id="returnFocusInput" type="checkbox" />
+      <span class="toggle-text">
+        Voltar foco para a janela anterior
+        <span class="toggle-sub">Retorna para a janela anterior após disparar o comando.</span>
+      </span>
+    </label>
+
+    <label class="toggle-row">
+      <input id="showBadgeInput" type="checkbox" checked />
+      <span class="toggle-text">
+        Exibir badge de status/atalho no ícone
+        <span class="toggle-sub">Mostra o modo ou atalho ativo na tela do Ulanzi Deck.</span>
+      </span>
+    </label>
+
+    <div style="margin-top: 10px;">
+      <label class="field-label" for="windowTargetInput">Janela / Processo Alvo</label>
+      <input id="windowTargetInput" type="text" value="Antigravity" placeholder="Antigravity" />
+    </div>
+  </div>
+
+  <div class="actions">
+    <button id="saveBtn" class="primary" type="button">Salvar</button>
+    <button id="testBtn" type="button" title="Dispara a ação principal agora">Testar</button>
+    <button id="resetBtn" type="button">Padrão</button>
+  </div>
+  <div id="statusMsg" class="status-msg"></div>
+
+  <script>
+    (function () {
+      const isMac = navigator.platform.toLowerCase().includes('mac');
+      const confirmKey = isMac ? 'Cmd+Enter' : 'Ctrl+Enter';
+      const pickerKey = isMac ? 'Cmd+K' : 'Ctrl+K';
+
+      const ACTION_META = {
+        'com.ulanzi.ulanzistudio.antigravity.approve': {
+          label: '✓ Approve Request (Aprovar)',
+          cls: 'approve',
+          defaultShortcut: confirmKey,
+          presets: [
+            { label: confirmKey + ' (Confirmar)', value: confirmKey },
+            { label: 'Alt+Enter (Aceitar)', value: 'Alt+Enter' },
+            { label: 'y (Prompt CLI)', value: 'y' }
+          ]
+        },
+        'com.ulanzi.ulanzistudio.antigravity.reject': {
+          label: '✕ Reject Request (Negar)',
+          cls: 'reject',
+          defaultShortcut: 'Esc',
+          presets: [
+            { label: 'Esc (Cancelar)', value: 'Esc' },
+            { label: 'Alt+Backspace (Rejeitar)', value: 'Alt+Backspace' },
+            { label: 'n (Prompt CLI)', value: 'n' }
+          ]
+        },
+        'com.ulanzi.ulanzistudio.antigravity.voice': {
+          label: '🎙 Voice Dictation (Ditado / Voz)',
+          cls: 'voice',
+          defaultShortcut: isMac ? 'Cmd+M' : 'Ctrl+M',
+          defaultVoiceMode: 'toggle',
+          presets: isMac
+            ? [
+                { label: 'Cmd+M (Antigravity App)', value: 'Cmd+M', voiceMode: 'toggle' },
+                { label: 'F5 (CLI Dictate)', value: 'F5', voiceMode: 'toggle' },
+                { label: 'F6 (Gemini Live)', value: 'F6', voiceMode: 'toggle' },
+                { label: 'Cmd+Alt+V (IDE Voice)', value: 'Cmd+Alt+V', voiceMode: 'toggle' }
+              ]
+            : [
+                { label: 'Ctrl+M (Antigravity App)', value: 'Ctrl+M', voiceMode: 'toggle' },
+                { label: 'Win+H (Ditado Windows)', value: 'Win+H', voiceMode: 'oneshot' },
+                { label: 'F5 (CLI Dictate)', value: 'F5', voiceMode: 'toggle' },
+                { label: 'F6 (Gemini Live)', value: 'F6', voiceMode: 'toggle' },
+                { label: 'Ctrl+Alt+V (IDE Voice)', value: 'Ctrl+Alt+V', voiceMode: 'toggle' }
+              ]
+        },
+        'com.ulanzi.ulanzistudio.antigravity.knob': {
+          label: '🎛 Antigravity Smart Knob (Dial)',
+          cls: 'knob',
+          defaultShortcut: confirmKey,
+          presets: []
+        },
+        'com.ulanzi.ulanzistudio.antigravity.terminal': {
+          label: '>_ Toggle Terminal',
+          cls: 'terminal',
+          defaultShortcut: 'Ctrl+`',
+          presets: isMac
+            ? [
+                { label: 'Ctrl+` (Terminal Integrado)', value: 'Ctrl+`' },
+                { label: 'Cmd+J (Painel Inferior)', value: 'Cmd+J' },
+                { label: 'Cmd+Shift+C (Terminal Externo)', value: 'Cmd+Shift+C' }
+              ]
+            : [
+                { label: 'Ctrl+` (Terminal — US & ABNT2)', value: 'Ctrl+`' },
+                { label: "Ctrl+' (Aspas Simples)", value: "Ctrl+'" },
+                { label: 'Ctrl+J (Painel Inferior)', value: 'Ctrl+J' },
+                { label: 'Ctrl+Shift+C (Terminal Externo)', value: 'Ctrl+Shift+C' }
+              ]
+        },
+        'com.ulanzi.ulanzistudio.antigravity.sidepanel': {
+          label: '◨ Toggle Side Panel (Painel)',
+          cls: 'sidepanel',
+          defaultShortcut: isMac ? 'Cmd+L' : 'Ctrl+L',
+          presets: isMac
+            ? [
+                { label: 'Cmd+L (Painel do Agente)', value: 'Cmd+L' },
+                { label: 'Cmd+B (Sidebar Esquerda)', value: 'Cmd+B' },
+                { label: 'Cmd+Alt+B (Painel Auxiliar)', value: 'Cmd+Alt+B' },
+                { label: 'Cmd+E (Editor ↔ Agent Manager)', value: 'Cmd+E' }
+              ]
+            : [
+                { label: 'Ctrl+L (Painel do Agente)', value: 'Ctrl+L' },
+                { label: 'Ctrl+B (Sidebar Esquerda)', value: 'Ctrl+B' },
+                { label: 'Ctrl+Alt+B (Painel Auxiliar)', value: 'Ctrl+Alt+B' },
+                { label: 'Ctrl+E (Editor ↔ Agent Manager)', value: 'Ctrl+E' }
+              ]
+        },
+        'com.ulanzi.ulanzistudio.antigravity.model': {
+          label: '✦ Model Selection (Trocar Modelo)',
+          cls: 'model',
+          defaultShortcut: 'Palette:Model',
+          presets: [
+            { label: 'Command Palette: Model (Universal)', value: 'Palette:Model' },
+            { label: 'Slash /model (Chat / CLI)', value: 'Slash:/model' },
+            { label: (isMac ? 'Cmd+Alt+M' : 'Ctrl+Alt+M') + ' (Atalho Custom)', value: isMac ? 'Cmd+Alt+M' : 'Ctrl+Alt+M' },
+            { label: (isMac ? 'Cmd+/' : 'Ctrl+/') + ' (Ciclar Modelo)', value: isMac ? 'Cmd+/' : 'Ctrl+/' }
+          ]
+        },
+        'com.ulanzi.ulanzistudio.antigravity.newchat': {
+          label: '+ New Conversation (Novo Chat)',
+          cls: 'newchat',
+          defaultShortcut: isMac ? 'Cmd+Shift+L' : 'Ctrl+Shift+L',
+          presets: isMac
+            ? [
+                { label: 'Cmd+Shift+L (Novo Chat IDE)', value: 'Cmd+Shift+L' },
+                { label: 'Cmd+N (Novo Chat App 2.0)', value: 'Cmd+N' },
+                { label: 'Cmd+K (Picker de Conversas)', value: 'Cmd+K' },
+                { label: 'Palette: New Conversation', value: 'PaletteEnter:New Conversation' }
+              ]
+            : [
+                { label: 'Ctrl+Shift+L (Novo Chat IDE)', value: 'Ctrl+Shift+L' },
+                { label: 'Ctrl+N (Novo Chat App 2.0)', value: 'Ctrl+N' },
+                { label: 'Ctrl+K (Picker de Conversas)', value: 'Ctrl+K' },
+                { label: 'Palette: New Conversation', value: 'PaletteEnter:New Conversation' }
+              ]
+        },
+        'com.ulanzi.ulanzistudio.antigravity.stop': {
+          label: '■ Stop Generation (Parar Agente)',
+          cls: 'stop',
+          defaultShortcut: 'Esc',
+          presets: isMac
+            ? [
+                { label: 'Esc (Parar — Padrão)', value: 'Esc' },
+                { label: '2x Esc (Hard Stop)', value: 'Seq:Esc,Esc' },
+                { label: 'Focar Chat + Esc', value: 'Seq:Cmd+L,Esc' },
+                { label: 'Cmd+Backspace (Cancel IDE)', value: 'Cmd+Backspace' },
+                { label: 'Ctrl+C (Parar CLI)', value: 'Ctrl+C' }
+              ]
+            : [
+                { label: 'Esc (Parar — Padrão)', value: 'Esc' },
+                { label: '2x Esc (Hard Stop)', value: 'Seq:Esc,Esc' },
+                { label: 'Focar Chat + Esc', value: 'Seq:Ctrl+L,Esc' },
+                { label: 'Ctrl+Backspace (Cancel IDE)', value: 'Ctrl+Backspace' },
+                { label: 'Ctrl+C (Parar CLI)', value: 'Ctrl+C' }
+              ]
+        },
+        'com.ulanzi.ulanzistudio.antigravity.planfast': {
+          label: '⚡ / 📋 Plan / Fast Mode',
+          cls: 'planfast',
+          defaultShortcut: 'Shift+Tab',
+          presets: [
+            { label: 'Shift+Tab (Alternar — Padrão)', value: 'Shift+Tab', fastShortcut: '', behavior: 'toggle' },
+            { label: 'Inserir "/plan " no Chat', value: 'Type:/plan ', fastShortcut: '', behavior: 'cycle' },
+            { label: 'Slash /plan ↔ /fast', value: 'Slash:/plan', fastShortcut: 'Slash:/fast', behavior: 'toggle' },
+            { label: 'Shift+Tab (Ciclo 3 Modos CLI)', value: 'Shift+Tab', fastShortcut: '', behavior: 'cycle' }
+          ]
+        },
+        'com.ulanzi.ulanzistudio.antigravity.acceptdiff': {
+          label: '±✓ Accept Diff (Aceitar Alteração)',
+          cls: 'acceptdiff',
+          defaultShortcut: 'Alt+Enter',
+          presets: [
+            { label: (isMac ? 'Opt+Enter' : 'Alt+Enter') + ' (Aceitar Diff — Padrão)', value: 'Alt+Enter' },
+            { label: 'Aceitar + Próximo Diff', value: 'Seq:Alt+Enter,Alt+F5' },
+            { label: (isMac ? 'Opt+Shift+Enter' : 'Alt+Shift+Enter') + ' (Rejeitar Diff)', value: 'Alt+Shift+Enter' },
+            { label: 'Shift+A (Approve All Review)', value: 'Shift+A' },
+            { label: 'Tab (Aceitar Supercomplete)', value: 'Tab' }
+          ]
+        },
+        'com.ulanzi.ulanzistudio.antigravity.status': {
+          label: '📡 Live Agent Status (Monitor Ao Vivo)',
+          cls: 'status',
+          defaultShortcut: isMac ? 'Cmd+L' : 'Ctrl+L',
+          presets: isMac
+            ? [
+                { label: 'Cmd+L (Focar Chat ao Clicar)', value: 'Cmd+L' },
+                { label: 'Cmd+E (Agent Manager)', value: 'Cmd+E' }
+              ]
+            : [
+                { label: 'Ctrl+L (Focar Chat ao Clicar)', value: 'Ctrl+L' },
+                { label: 'Ctrl+E (Agent Manager)', value: 'Ctrl+E' }
+              ]
+        }
+      };
+
+      const KNOB_CLICK_PRESETS = [
+        { label: confirmKey + ' (Confirmar)', value: confirmKey },
+        { label: 'Shift+Tab (Plan / Fast)', value: 'Shift+Tab' },
+        { label: pickerKey + ' (Picker Chats)', value: pickerKey },
+        { label: 'Esc (Cancelar)', value: 'Esc' }
+      ];
+
+      const PROFILE_HINTS = {
+        dual: 'Gire para Rolar o Chat (ciano). Clique no Knob para mudar para Alternar Conversas (âmbar, Alt+↑/↓). Segure o clique para disparar a ação abaixo.',
+        scroll: 'Gire o Knob para rolar o chat suavemente (WheelUp/WheelDown) e clique para confirmar ou alternar modo.',
+        chats: 'Gire o Knob para navegar entre conversas do Antigravity (Alt+Up / Alt+Down) e clique para confirmar ou abrir picker.',
+        custom: 'Configure livremente os atalhos de giro anti-horário (↺), horário (↻), clique curto e clique longo.'
+      };
+
+      const badgeEl = document.getElementById('actionBadge');
+      const standardShortcutCard = document.getElementById('standardShortcutCard');
+      const shortcutInput = document.getElementById('shortcutInput');
+      const recordBtn = document.getElementById('recordBtn');
+      const presetsContainer = document.getElementById('presetsContainer');
+
+      const voiceCard = document.getElementById('voiceCard');
+      const voiceModeSelect = document.getElementById('voiceModeSelect');
+      const stopShortcutInput = document.getElementById('stopShortcutInput');
+      const resetRecBtn = document.getElementById('resetRecBtn');
+
+      const planFastCard = document.getElementById('planFastCard');
+      const planFastBehaviorSelect = document.getElementById('planFastBehaviorSelect');
+      const fastShortcutInput = document.getElementById('fastShortcutInput');
+      const flipPlanFastBtn = document.getElementById('flipPlanFastBtn');
+
+      const acceptDiffCard = document.getElementById('acceptDiffCard');
+      const longPressShortcutInput = document.getElementById('longPressShortcutInput');
+      const diffLongPresets = document.getElementById('diffLongPresets');
+
+      const liveReactiveCard = document.getElementById('liveReactiveCard');
+      const liveReactiveInput = document.getElementById('liveReactiveInput');
+      const liveReactiveToggleRow = document.getElementById('liveReactiveToggleRow');
+
+      const knobCard = document.getElementById('knobCard');
+      const knobProfileSelect = document.getElementById('knobProfileSelect');
+      const knobProfileHint = document.getElementById('knobProfileHint');
+      const knobRotationFields = document.getElementById('knobRotationFields');
+      const knobClickField = document.getElementById('knobClickField');
+      const ccwShortcutInput = document.getElementById('ccwShortcutInput');
+      const cwShortcutInput = document.getElementById('cwShortcutInput');
+      const knobClickInput = document.getElementById('knobClickInput');
+      const knobLongPressInput = document.getElementById('knobLongPressInput');
+      const knobClickPresets = document.getElementById('knobClickPresets');
+      const knobLongPresets = document.getElementById('knobLongPresets');
+      const testCcwBtn = document.getElementById('testCcwBtn');
+      const testKnobClickBtn = document.getElementById('testKnobClickBtn');
+      const testCwBtn = document.getElementById('testCwBtn');
+
+      const autoFocusInput = document.getElementById('autoFocusInput');
+      const returnFocusInput = document.getElementById('returnFocusInput');
+      const showBadgeInput = document.getElementById('showBadgeInput');
+      const windowTargetInput = document.getElementById('windowTargetInput');
+      const saveBtn = document.getElementById('saveBtn');
+      const testBtn = document.getElementById('testBtn');
+      const resetBtn = document.getElementById('resetBtn');
+      const statusMsg = document.getElementById('statusMsg');
+
+      let ws = null;
+      let protocolMode = 'ulanzi-cmd';
+      let actionUuid = 'com.ulanzi.ulanzistudio.antigravity.approve';
+      let keyIndex = '0';
+      let actionId = '0';
+      let contextStr = '';
+      let recording = false;
+
+      function isVoiceAction() {
+        return actionUuid === 'com.ulanzi.ulanzistudio.antigravity.voice';
+      }
+
+      function isPlanFastAction() {
+        return actionUuid === 'com.ulanzi.ulanzistudio.antigravity.planfast';
+      }
+
+      function isAcceptDiffAction() {
+        return actionUuid === 'com.ulanzi.ulanzistudio.antigravity.acceptdiff';
+      }
+
+      function isLiveReactiveAction() {
+        return (
+          actionUuid === 'com.ulanzi.ulanzistudio.antigravity.approve' ||
+          actionUuid === 'com.ulanzi.ulanzistudio.antigravity.reject' ||
+          actionUuid === 'com.ulanzi.ulanzistudio.antigravity.stop' ||
+          actionUuid === 'com.ulanzi.ulanzistudio.antigravity.status'
+        );
+      }
+
+      function isKnobAction() {
+        return actionUuid === 'com.ulanzi.ulanzistudio.antigravity.knob';
+      }
+
+      function getMeta() {
+        return ACTION_META[actionUuid] || ACTION_META['com.ulanzi.ulanzistudio.antigravity.approve'];
+      }
+
+      function updateKnobSubfields() {
+        const profile = knobProfileSelect.value || 'dual';
+        knobProfileHint.textContent = PROFILE_HINTS[profile] || '';
+        knobRotationFields.classList.toggle('hidden', profile !== 'custom' && profile !== 'scroll');
+        knobClickField.classList.toggle('hidden', profile === 'dual');
+      }
+
+      function populateChipRow(container, items, targetInput) {
+        container.innerHTML = '';
+        items.forEach((item) => {
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'preset-chip';
+          chip.textContent = item.label;
+          chip.addEventListener('click', () => {
+            targetInput.value = item.value;
+            pushSettings({});
+          });
+          container.appendChild(chip);
+        });
+      }
+
+      function renderHeaderAndPresets() {
+        const meta = getMeta();
+        badgeEl.textContent = meta.label;
+        badgeEl.className = 'header-badge ' + meta.cls;
+
+        standardShortcutCard.classList.toggle('hidden', isKnobAction());
+        voiceCard.classList.toggle('hidden', !isVoiceAction());
+        planFastCard.classList.toggle('hidden', !isPlanFastAction());
+        acceptDiffCard.classList.toggle('hidden', !isAcceptDiffAction());
+        liveReactiveCard.classList.toggle('hidden', !isLiveReactiveAction());
+        liveReactiveToggleRow.classList.toggle('hidden', actionUuid === 'com.ulanzi.ulanzistudio.antigravity.status');
+        knobCard.classList.toggle('hidden', !isKnobAction());
+
+        presetsContainer.innerHTML = '';
+        meta.presets.forEach((p) => {
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'preset-chip';
+          chip.textContent = p.label;
+          chip.addEventListener('click', () => {
+            shortcutInput.value = p.value;
+            if (p.voiceMode && isVoiceAction()) {
+              voiceModeSelect.value = p.voiceMode;
+            }
+            if (isPlanFastAction()) {
+              if (p.behavior) planFastBehaviorSelect.value = p.behavior;
+              if (p.fastShortcut !== undefined) fastShortcutInput.value = p.fastShortcut;
+            }
+            pushSettings({});
+          });
+          presetsContainer.appendChild(chip);
+        });
+
+        populateChipRow(knobClickPresets, KNOB_CLICK_PRESETS, knobClickInput);
+        populateChipRow(
+          knobLongPresets,
+          [{ label: 'Shift+Tab (Plan / Fast)', value: 'Shift+Tab' }, { label: confirmKey + ' (Confirmar)', value: confirmKey }, { label: 'Desativar', value: '' }],
+          knobLongPressInput
+        );
+        populateChipRow(
+          diffLongPresets,
+          [
+            { label: 'Alt+Shift+Enter (Rejeitar Diff)', value: 'Alt+Shift+Enter' },
+            { label: 'Shift+A (Approve All)', value: 'Shift+A' },
+            { label: 'Palette: Accept All', value: 'PaletteEnter:Accept All' },
+            { label: 'Desativar', value: '' }
+          ],
+          longPressShortcutInput
+        );
+        updateKnobSubfields();
+      }
+
+      document.querySelectorAll('[data-rot]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const [ccw, cw] = btn.getAttribute('data-rot').split('|');
+          ccwShortcutInput.value = ccw;
+          cwShortcutInput.value = cw;
+          pushSettings({});
+        });
+      });
+
+      document.querySelectorAll('[data-sim]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const simState = btn.getAttribute('data-sim');
+          pushSettings({ __simulateState: simState });
+        });
+      });
+
+      function applySettingsToForm(settings) {
+        const meta = getMeta();
+        const s = settings || {};
+        shortcutInput.value = s.shortcut || meta.defaultShortcut;
+        voiceModeSelect.value = s.voiceMode || meta.defaultVoiceMode || 'toggle';
+        stopShortcutInput.value = s.stopShortcut || '';
+        planFastBehaviorSelect.value = s.planFastBehavior || 'toggle';
+        fastShortcutInput.value = s.fastShortcut || '';
+        longPressShortcutInput.value = s.longPressShortcut || '';
+        liveReactiveInput.checked = s.liveReactive !== false;
+
+        knobProfileSelect.value = s.knobProfile || 'dual';
+        ccwShortcutInput.value = s.ccwShortcut || 'WheelUp';
+        cwShortcutInput.value = s.cwShortcut || 'WheelDown';
+        knobClickInput.value = s.knobClickShortcut || confirmKey;
+        knobLongPressInput.value = s.knobLongPressShortcut !== undefined ? s.knobLongPressShortcut : 'Shift+Tab';
+
+        autoFocusInput.checked = s.autoFocus !== false;
+        returnFocusInput.checked = Boolean(s.returnFocus);
+        showBadgeInput.checked = s.showBadge !== false;
+        windowTargetInput.value = s.windowTarget || 'Antigravity';
+        updateKnobSubfields();
+      }
+
+      function collectFormSettings(extra) {
+        const meta = getMeta();
+        const rawSc = shortcutInput.value;
+        const cleanSc = /^type:/i.test(rawSc.trimStart()) ? rawSc.trimStart() : rawSc.trim();
+        const base = {
+          shortcut: cleanSc || meta.defaultShortcut,
+          autoFocus: autoFocusInput.checked,
+          returnFocus: returnFocusInput.checked,
+          showBadge: showBadgeInput.checked,
+          liveReactive: liveReactiveInput.checked,
+          windowTarget: windowTargetInput.value.trim() || 'Antigravity'
+        };
+        if (isVoiceAction()) {
+          base.voiceMode = voiceModeSelect.value;
+          base.stopShortcut = stopShortcutInput.value.trim();
+        }
+        if (isPlanFastAction()) {
+          base.planFastBehavior = planFastBehaviorSelect.value;
+          base.fastShortcut = fastShortcutInput.value.trim();
+        }
+        if (isAcceptDiffAction()) {
+          base.longPressShortcut = longPressShortcutInput.value.trim();
+        }
+        if (isKnobAction()) {
+          base.knobProfile = knobProfileSelect.value;
+          base.ccwShortcut = ccwShortcutInput.value.trim() || 'WheelUp';
+          base.cwShortcut = cwShortcutInput.value.trim() || 'WheelDown';
+          base.knobClickShortcut = knobClickInput.value.trim() || confirmKey;
+          base.knobLongPressShortcut = knobLongPressInput.value.trim();
+        }
+        return Object.assign(base, extra || {});
+      }
+
+      function showStatus(text) {
+        statusMsg.textContent = text;
+        setTimeout(() => {
+          if (statusMsg.textContent === text) statusMsg.textContent = '';
+        }, 1800);
+      }
+
+      function pushSettings(extraFlags) {
+        const flags = extraFlags || {};
+        const param = collectFormSettings(flags);
+        if (!ws || ws.readyState !== WebSocket.OPEN) {
+          showStatus('Salvo localmente (aguardando conexão)');
+          return;
+        }
+
+        if (protocolMode === 'ulanzi-cmd') {
+          ws.send(JSON.stringify({
+            cmd: 'paramfromplugin',
+            uuid: actionUuid,
+            key: keyIndex,
+            actionid: actionId,
+            param
+          }));
+        } else {
+          const cleanSettings = Object.assign({}, param);
+          delete cleanSettings.__testTrigger;
+          delete cleanSettings.__testRotate;
+          delete cleanSettings.__resetListening;
+          delete cleanSettings.__flipPlanFast;
+          delete cleanSettings.__simulateState;
+          ws.send(JSON.stringify({
+            event: 'setSettings',
+            context: contextStr,
+            payload: cleanSettings
+          }));
+          ws.send(JSON.stringify({
+            event: 'sendToPlugin',
+            action: actionUuid,
+            context: contextStr,
+            payload: param
+          }));
+        }
+
+        if (flags.__testRotate) showStatus('Giro de teste enviado!');
+        else if (flags.__testTrigger) showStatus('Disparo de teste enviado!');
+        else if (flags.__resetListening) showStatus('Indicador LISTENING resetado!');
+        else if (flags.__flipPlanFast) showStatus('Estado visual FAST ↔ PLAN invertido!');
+        else if (flags.__simulateState) showStatus('Simulação "' + flags.__simulateState + '" enviada ao Deck!');
+        else showStatus('Configurações salvas!');
+      }
+
+      function setRecording(active) {
+        recording = active;
+        recordBtn.classList.toggle('active', active);
+        shortcutInput.classList.toggle('recording', active);
+        recordBtn.textContent = active ? 'Pressione...' : 'Gravar';
+      }
+
+      recordBtn.addEventListener('click', () => {
+        setRecording(!recording);
+        if (recording) shortcutInput.focus();
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (!recording) return;
+        e.preventDefault();
+        e.stopPropagation();
+
+        const ignore = ['Control', 'Shift', 'Alt', 'Meta'];
+        if (ignore.includes(e.key)) return;
+
+        const parts = [];
+        if (e.metaKey) parts.push(isMac ? 'Cmd' : 'Win');
+        if (e.ctrlKey) parts.push('Ctrl');
+        if (e.altKey) parts.push('Alt');
+        if (e.shiftKey) parts.push('Shift');
+
+        const keyMap = {
+          Escape: 'Esc',
+          Enter: 'Enter',
+          ' ': 'Space',
+          ArrowUp: 'Up',
+          ArrowDown: 'Down',
+          ArrowLeft: 'Left',
+          ArrowRight: 'Right',
+          Backspace: 'Backspace',
+          Delete: 'Delete',
+          Tab: 'Tab'
+        };
+
+        const mainKey =
+          e.code === 'Backquote' && (e.key === 'Dead' || e.key === '`')
+            ? '`'
+            : (keyMap[e.key] || (e.key.length === 1 ? e.key.toUpperCase() : e.key));
+        parts.push(mainKey);
+
+        shortcutInput.value = parts.join('+');
+        setRecording(false);
+        pushSettings({});
+      }, true);
+
+      saveBtn.addEventListener('click', () => pushSettings({}));
+      testBtn.addEventListener('click', () => pushSettings({ __testTrigger: true }));
+      resetBtn.addEventListener('click', () => {
+        applySettingsToForm({});
+        pushSettings({ __resetListening: true });
+      });
+      resetRecBtn.addEventListener('click', () => pushSettings({ __resetListening: true }));
+      flipPlanFastBtn.addEventListener('click', () => pushSettings({ __flipPlanFast: true }));
+
+      testCcwBtn.addEventListener('click', () => pushSettings({ __testRotate: -1 }));
+      testKnobClickBtn.addEventListener('click', () => pushSettings({ __testTrigger: true }));
+      testCwBtn.addEventListener('click', () => pushSettings({ __testRotate: 1 }));
+
+      knobProfileSelect.addEventListener('change', () => {
+        updateKnobSubfields();
+        pushSettings({});
+      });
+
+      [autoFocusInput, returnFocusInput, showBadgeInput, liveReactiveInput, voiceModeSelect, planFastBehaviorSelect].forEach((el) => {
+        el.addEventListener('change', () => pushSettings({}));
+      });
+
+      function connectWebSocket(host, port, registerPayload) {
+        ws = new WebSocket(`ws://${host}:${port}`);
+        ws.onopen = () => {
+          ws.send(JSON.stringify(registerPayload));
+        };
+        ws.onmessage = (evt) => {
+          try {
+            const msg = JSON.parse(evt.data);
+            const cmd = String(msg.cmd || msg.event || '').toLowerCase();
+            if (cmd === 'connected' && msg.code === undefined) {
+              ws.send(JSON.stringify({ code: 0, cmd: 'connected', uuid: actionUuid, key: keyIndex, actionid: actionId }));
+              return;
+            }
+            const incoming = msg.param || (msg.payload && msg.payload.settings) || msg.payload;
+            if (
+              (cmd === 'add' || cmd === 'paramfromapp' || cmd === 'paramfromplugin' || cmd === 'didreceivesettings' || cmd === 'sendtopropertyinspector') &&
+              incoming
+            ) {
+              applySettingsToForm(incoming);
+            }
+          } catch {}
+        };
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      if (params.has('port') || params.has('uuid') || params.has('actionid')) {
+        protocolMode = 'ulanzi-cmd';
+        const host = params.get('address') || params.get('host') || '127.0.0.1';
+        const port = params.get('port') || '3906';
+        actionUuid = params.get('uuid') || actionUuid;
+        keyIndex = params.get('key') || '0';
+        actionId = params.get('actionid') || '0';
+        contextStr = `${actionUuid}___${keyIndex}___${actionId}`;
+
+        renderHeaderAndPresets();
+        applySettingsToForm({});
+        connectWebSocket(host, port, {
+          code: 0,
+          cmd: 'connected',
+          uuid: actionUuid,
+          key: keyIndex,
+          actionid: actionId
+        });
+      } else {
+        renderHeaderAndPresets();
+        applySettingsToForm({});
+      }
+
+      window.connectUlanziSocket = function (inPort, inUUID, inRegisterEvent, inInfo, inActionInfo) {
+        protocolMode = 'ulanzi-event';
+        contextStr = inUUID;
+        let initialSettings = {};
+        try {
+          const info = typeof inActionInfo === 'string' ? JSON.parse(inActionInfo) : inActionInfo;
+          if (info && info.action) actionUuid = info.action;
+          initialSettings = (info && info.payload && info.payload.settings) || {};
+        } catch {}
+
+        renderHeaderAndPresets();
+        applySettingsToForm(initialSettings);
+        connectWebSocket('127.0.0.1', inPort || 3906, {
+          event: inRegisterEvent || 'registerPropertyInspector',
+          uuid: inUUID
+        });
+      };
+
+      window.connectElgatoStreamDeckSocket = window.connectUlanziSocket;
+    })();
+  </script>
+</body>
+</html>
